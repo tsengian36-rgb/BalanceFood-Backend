@@ -1,0 +1,73 @@
+es:
+  date:
+    formats:
+      default: "%d/%m/%Y"
+  activerecord:
+    models:
+      user: Usuario
+      campus: Campus
+      restaurant: Local
+      menu_item: Plato
+      expense: Gasto
+    attributes:
+      user:
+        name: Nombre
+        email: Correo
+        password: Contraseña
+        monthly_allowance: Monto mensual de la beca
+        role: Rol
+      campus:
+        name: Nombre
+        address: Dirección
+        restaurants: locales
+        latitude: Latitud
+        longitude: Longitud
+      restaurant:
+        name: Nombre
+        category: Categoría
+        address: Dirección
+        description: Descripción
+        campus: Campus
+        owner: Dueño
+        latitude: Latitud
+        longitude: Longitud
+      menu_item:
+        name: Nombre
+        description: Descripción
+        price: Precio
+        category: Categoría
+        restaurant: Local
+      expense:
+        description: Descripción
+        amount: Monto
+        spent_on: Fecha
+        menu_item: Plato
+    errors:
+      messages:
+        record_invalid: "La validación falló: %{errors}"
+        restrict_dependent_destroy:
+          has_one: "No se puede eliminar porque existe un %{record} asociado"
+          has_many: "No se puede eliminar porque tiene %{record} asociados"
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      blank: "no puede quedar en blanco"
+      present: "debe estar vacío"
+      required: "es obligatorio"
+      taken: "ya está en uso"
+      invalid: "no es válido"
+      inclusion: "no está incluido en la lista"
+      exclusion: "está reservado"
+      too_long: "no puede tener más de %{count} caracteres"
+      too_short: "debe tener al menos %{count} caracteres"
+      wrong_length: "no tiene la longitud correcta (%{count} caracteres)"
+      not_a_number: "debe ser un número"
+      not_an_integer: "debe ser un número entero"
+      greater_than: "debe ser mayor que %{count}"
+      greater_than_or_equal_to: "debe ser mayor o igual que %{count}"
+      less_than: "debe ser menor que %{count}"
+      less_than_or_equal_to: "debe ser menor o igual que %{count}"
+      equal_to: "debe ser igual a %{count}"
+      in: "debe estar entre %{count}"
+      confirmation: "no coincide"
+      accepted: "debe ser aceptado"
