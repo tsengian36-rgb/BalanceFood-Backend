@@ -1,0 +1,945 @@
+---
+openapi: 3.0.1
+info:
+  title: BalanceFood API
+  version: v1
+  description: |
+    API REST de BalanceFood (Rails 7.1 + PostgreSQL). Autenticación con JWT en `Authorization: Bearer <token>`.
+
+    **Roles**: `student` (estudiante), `merchant` (comercio) y `admin` (administrador).
+
+    | Acción | Admin | Comercio | Estudiante | Sin sesión |
+    |---|---|---|---|---|
+    | Ver campus, locales y platos | Sí | Sí | Sí | Sí |
+    | Crear/editar/eliminar campus | Sí | No (403) | No (403) | 401 |
+    | Crear local | Sí | Sí (queda como dueño) | No (403) | 401 |
+    | Editar/eliminar local y su carta | Todos | Solo los propios | No (403) | 401 |
+    | Registrar y editar gastos | Solo los propios | Solo los propios | Solo los propios | 401 |
+    | Administrar usuarios y roles | Sí | No (403) | No (403) | 401 |
+paths:
+  "/api/v1/admin/users":
+    get:
+      summary: Lista usuarios (solo admin)
+      tags:
+      - Administración
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: role
+        in: query
+        required: false
+        enum:
+        - student
+        - merchant
+        - admin
+        schema:
+          type: string
+        description: ":\n * `student` \n * `merchant` \n * `admin` \n "
+      responses:
+        '200':
+          description: usuarios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/user"
+        '403':
+          description: solo administradores
+  "/api/v1/admin/users/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Cambia el rol de un usuario (solo admin)
+      tags:
+      - Administración
+      security:
+      - bearerAuth: []
+      parameters: []
+      responses:
+        '200':
+          description: rol actualizado
+        '403':
+          description: un administrador no puede cambiar su propio rol
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user:
+                  type: object
+                  properties:
+                    role:
+                      type: string
+                      enum:
+                      - student
+                      - merchant
+                      - admin
+  "/api/v1/auth/signup":
+    post:
+      summary: Crea una cuenta (rol estudiante o comercio)
+      tags:
+      - Autenticación
+      parameters: []
+      responses:
+        '201':
+          description: cuenta creada
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/session"
+        '422':
+          description: datos inválidos (errores por campo)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    email:
+                      type: string
+                    password:
+                      type: string
+                      minLength: 8
+                    monthly_allowance:
+                      type: integer
+                      example: 47000
+                    role:
+                      type: string
+                      enum:
+                      - student
+                      - merchant
+                      description: admin se ignora y queda como student
+                  required:
+                  - name
+                  - email
+                  - password
+  "/api/v1/auth/login":
+    post:
+      summary: Inicia sesión y entrega un JWT (24 h)
+      tags:
+      - Autenticación
+      parameters: []
+      responses:
+        '200':
+          description: token entregado
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/session"
+        '401':
+          description: credenciales incorrectas
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+              required:
+              - email
+              - password
+  "/api/v1/auth/logout":
+    delete:
+      summary: Cierra sesión y revoca el token
+      tags:
+      - Autenticación
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: sesión cerrada
+        '401':
+          description: sin token
+  "/api/v1/auth/me":
+    get:
+      summary: Usuario autenticado (incluye rol y saldo del mes)
+      tags:
+      - Autenticación
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: usuario actual
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/user"
+  "/api/v1/profile":
+    patch:
+      summary: Actualiza nombre, monto mensual de la beca o contraseña
+      tags:
+      - Autenticación
+      security:
+      - bearerAuth: []
+      parameters: []
+      responses:
+        '200':
+          description: perfil actualizado
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/user"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                profile:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    monthly_allowance:
+                      type: integer
+                    password:
+                      type: string
+  "/api/v1/expenses":
+    get:
+      summary: Lista los gastos del usuario
+      tags:
+      - Gastos
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: month
+        in: query
+        required: false
+        description: YYYY-MM
+        schema:
+          type: string
+      responses:
+        '200':
+          description: gastos propios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/expense"
+        '401':
+          description: sin sesión
+    post:
+      summary: Registra un gasto (o el consumo de un plato con menu_item_id)
+      tags:
+      - Gastos
+      security:
+      - bearerAuth: []
+      parameters: []
+      responses:
+        '201':
+          description: consumo registrado desde la carta
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/expense"
+        '422':
+          description: fecha futura
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                expense:
+                  type: object
+                  properties:
+                    description:
+                      type: string
+                    amount:
+                      type: integer
+                    spent_on:
+                      type: string
+                      format: date
+                    menu_item_id:
+                      type: integer
+  "/api/v1/expenses/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Edita un gasto propio
+      tags:
+      - Gastos
+      security:
+      - bearerAuth: []
+      parameters: []
+      responses:
+        '200':
+          description: editado
+        '403':
+          description: gasto de otro usuario
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                expense:
+                  type: object
+    delete:
+      summary: Elimina un gasto propio
+      tags:
+      - Gastos
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: eliminado
+        '404':
+          description: no existe
+  "/api/v1/summary":
+    get:
+      summary: 'Resumen del mes: saldo, presupuesto diario, proyección y alertas'
+      tags:
+      - Presupuesto
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: resumen
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  monthly_allowance:
+                    type: integer
+                  spent:
+                    type: integer
+                  balance:
+                    type: integer
+                  remaining_business_days:
+                    type: integer
+                  daily_budget:
+                    type: integer
+                  status:
+                    type: string
+                    enum:
+                    - critico
+                    - medio
+                    - holgado
+                  projected_end_balance:
+                    type: integer
+                  runs_out_on:
+                    type: string
+                    nullable: true
+                  alert:
+                    type: object
+                    properties:
+                      level:
+                        type: string
+                      message:
+                        type: string
+                  by_category:
+                    type: array
+                  last_days:
+                    type: array
+                required:
+                - balance
+                - daily_budget
+                - status
+                - alert
+  "/api/v1/recommendations":
+    get:
+      summary: Platos que alcanzan con el presupuesto diario
+      tags:
+      - Presupuesto
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: budget
+        in: query
+        required: false
+        description: Por defecto, el saldo del mes
+        schema:
+          type: integer
+      - name: campus_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: recomendaciones
+        '422':
+          description: saldo inválido
+  "/api/v1/campuses":
+    get:
+      summary: Lista los campus (público)
+      tags:
+      - Campus
+      responses:
+        '200':
+          description: campus
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/campus"
+    post:
+      summary: Crea un campus (solo admin)
+      tags:
+      - Campus
+      security:
+      - bearerAuth: []
+      parameters: []
+      responses:
+        '201':
+          description: creado por un administrador
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/campus"
+        '403':
+          description: un estudiante o comercio no puede crear campus
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+        '401':
+          description: sin sesión
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                campus:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    address:
+                      type: string
+                    latitude:
+                      type: number
+                    longitude:
+                      type: number
+                  required:
+                  - name
+  "/api/v1/campuses/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Edita un campus (solo admin)
+      tags:
+      - Campus
+      security:
+      - bearerAuth: []
+      parameters: []
+      responses:
+        '200':
+          description: editado
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                campus:
+                  type: object
+    delete:
+      summary: Elimina un campus sin locales (solo admin)
+      tags:
+      - Campus
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: eliminado
+        '422':
+          description: tiene locales asociados
+  "/api/v1/restaurants":
+    get:
+      summary: Lista locales (público). Con lat/lng ordena por cercanía
+      tags:
+      - Locales
+      parameters:
+      - name: campus_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: q
+        in: query
+        required: false
+        description: Busca por nombre
+        schema:
+          type: string
+      - name: lat
+        in: query
+        required: false
+        schema:
+          type: number
+      - name: lng
+        in: query
+        required: false
+        schema:
+          type: number
+      responses:
+        '200':
+          description: listado con distancia
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/restaurant"
+    post:
+      summary: Crea un local (comercio o admin)
+      tags:
+      - Locales
+      security:
+      - bearerAuth: []
+      parameters: []
+      responses:
+        '201':
+          description: local creado; el comercio queda como dueño
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/restaurant"
+        '403':
+          description: un estudiante no puede crear locales
+        '422':
+          description: nombre vacío
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                restaurant:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    campus_id:
+                      type: integer
+                    category:
+                      type: string
+                    address:
+                      type: string
+                    description:
+                      type: string
+                    latitude:
+                      type: number
+                    longitude:
+                      type: number
+                    owner_id:
+                      type: integer
+                      description: Solo lo considera un administrador
+                  required:
+                  - name
+                  - campus_id
+  "/api/v1/restaurants/mine":
+    get:
+      summary: Locales que el usuario puede administrar
+      tags:
+      - Locales
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: locales propios del comercio
+        '403':
+          description: un estudiante no administra locales
+  "/api/v1/restaurants/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Detalle del local con su carta (público)
+      tags:
+      - Locales
+      responses:
+        '200':
+          description: local encontrado
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/restaurant"
+        '404':
+          description: no existe
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+    patch:
+      summary: Edita un local (dueño o admin)
+      tags:
+      - Locales
+      security:
+      - bearerAuth: []
+      parameters: []
+      responses:
+        '200':
+          description: editado por su dueño
+        '403':
+          description: otro comercio no puede editarlo
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                restaurant:
+                  type: object
+    delete:
+      summary: Elimina un local y su carta (dueño o admin)
+      tags:
+      - Locales
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: eliminado por el administrador
+        '403':
+          description: un estudiante no puede eliminar
+  "/api/v1/menu_items":
+    get:
+      summary: Lista platos (público)
+      tags:
+      - Platos
+      parameters:
+      - name: restaurant_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: campus_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: max_price
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: platos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/menu_item"
+    post:
+      summary: Agrega un plato a la carta (dueño del local o admin)
+      tags:
+      - Platos
+      security:
+      - bearerAuth: []
+      parameters: []
+      responses:
+        '201':
+          description: plato creado
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/menu_item"
+        '403':
+          description: otro comercio no puede modificar esta carta
+        '422':
+          description: precio inválido
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                menu_item:
+                  type: object
+                  properties:
+                    restaurant_id:
+                      type: integer
+                    name:
+                      type: string
+                    price:
+                      type: integer
+                    category:
+                      type: string
+                    description:
+                      type: string
+                    available:
+                      type: boolean
+                  required:
+                  - restaurant_id
+                  - name
+                  - price
+  "/api/v1/menu_items/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Edita un plato
+      tags:
+      - Platos
+      security:
+      - bearerAuth: []
+      parameters: []
+      responses:
+        '200':
+          description: editado
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                menu_item:
+                  type: object
+    delete:
+      summary: Elimina un plato
+      tags:
+      - Platos
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: eliminado
+servers:
+- url: "{defaultHost}"
+  variables:
+    defaultHost:
+      default: http://localhost:3000
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: No tienes permisos para realizar esta acción
+        code:
+          type: string
+          enum:
+          - unauthorized
+          - forbidden
+          - not_found
+          - invalid
+          - bad_request
+          - invalid_credentials
+          - rate_limited
+        details:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+        messages:
+          type: array
+          items:
+            type: string
+      required:
+      - error
+      - code
+    user:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum:
+          - student
+          - merchant
+          - admin
+        monthly_allowance:
+          type: integer
+        balance:
+          type: integer
+      required:
+      - id
+      - name
+      - email
+      - role
+    session:
+      type: object
+      properties:
+        token:
+          type: string
+        expires_at:
+          type: string
+        user:
+          "$ref": "#/components/schemas/user"
+      required:
+      - token
+      - user
+    campus:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        address:
+          type: string
+          nullable: true
+        latitude:
+          type: number
+          nullable: true
+        longitude:
+          type: number
+          nullable: true
+      required:
+      - id
+      - name
+    permissions:
+      type: object
+      properties:
+        update:
+          type: boolean
+        destroy:
+          type: boolean
+        manage_menu:
+          type: boolean
+    restaurant:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        latitude:
+          type: number
+          nullable: true
+        longitude:
+          type: number
+          nullable: true
+        campus:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        owner_id:
+          type: integer
+          nullable: true
+        distance_km:
+          type: number
+          description: Solo si se envían lat y lng
+        permissions:
+          "$ref": "#/components/schemas/permissions"
+      required:
+      - id
+      - name
+      - campus
+      - permissions
+    menu_item:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        price:
+          type: integer
+        category:
+          type: string
+          nullable: true
+        available:
+          type: boolean
+        restaurant_id:
+          type: integer
+        restaurant_name:
+          type: string
+      required:
+      - id
+      - name
+      - price
+      - restaurant_id
+    expense:
+      type: object
+      properties:
+        id:
+          type: integer
+        description:
+          type: string
+        amount:
+          type: integer
+        spent_on:
+          type: string
+          format: date
+        menu_item_id:
+          type: integer
+          nullable: true
+      required:
+      - id
+      - description
+      - amount
+      - spent_on
