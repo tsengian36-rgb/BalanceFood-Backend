@@ -1,0 +1,27 @@
+# Blueprint de Render (https://render.com): crea la API y la base PostgreSQL.
+# En el panel de Render: New > Blueprint > seleccionar este repositorio.
+databases:
+  - name: balancefood-db
+    plan: free
+    databaseName: balancefood_production
+    user: balancefood
+
+services:
+  - type: web
+    name: balancefood-api
+    runtime: ruby
+    plan: free
+    buildCommand: bundle install && bin/rails db:migrate && bin/rails db:seed
+    startCommand: bundle exec puma -C config/puma.rb
+    healthCheckPath: /up
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: balancefood-db
+          property: connectionString
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: RAILS_ENV
+        value: production
+      - key: FRONTEND_ORIGIN
+        sync: false
