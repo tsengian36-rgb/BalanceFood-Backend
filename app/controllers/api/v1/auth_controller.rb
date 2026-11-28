@@ -3,44 +3,51 @@ module Api
     class AuthController < ApplicationController
       skip_before_action :authenticate_request!, only: %i[signup login]
 
+      # POST /api/v1/auth/signup — el rol solo puede ser estudiante o comercio.
       def signup
         user = User.new(signup_params)
         if user.save
-          render json: { token: JsonWebToken.encode(user.id), user: user_json(user) }, status: :created
+          render json: session_payload(user), status: :created
         else
           render_validation_errors(user)
         end
       end
 
+      # POST /api/v1/auth/login
       def login
         user = User.find_by(email: params[:email].to_s.strip.downcase)
         if user&.authenticate(params[:password].to_s)
-          render json: { token: JsonWebToken.encode(user.id), user: user_json(user) }
+          render json: session_payload(user)
         else
-          render json: { error: "Correo o contraseña incorrectos" }, status: :unauthorized
+          render json: { error: "Correo o contraseña incorrectos", code: "invalid_credentials" }, status: :unauthorized
         end
       end
 
-      # Revoca el jti del token actual: el JWT deja de ser válido aunque no haya expirado.
+      # DELETE /api/v1/auth/logout — revoca el jti: el token deja de servir aunque no haya expirado.
       def logout
         RevokedToken.find_or_create_by!(jti: @token_payload[:jti]) do |t|
-          t.expires_at = Time.at(@token_payload[:exp])
+          t.expires_at = Time.zone.at(@token_payload[:exp])
         end
-        render json: { message: "Sesión cerrada" }
+        head :no_content
       end
 
+      # GET /api/v1/auth/me
       def me
-        render json: user_json(current_user)
+        render json: UserSerializer.new(current_user).as_json
       end
 
       private
 
       def signup_params
-        params.require(:user).permit(:name, :email, :password, :current_balance)
+        permitted = params.require(:user).permit(:name, :email, :password, :monthly_allowance, :role)
+        permitted[:role] = "student" unless User::SELF_ASSIGNABLE_ROLES.include?(permitted[:role])
+        permitted
       end
 
-      def user_json(user)
-        user.as_json(only: %i[id name email current_balance])
+      def session_payload(user)
+        token = JsonWebToken.encode(user.id)
+        { token: token, expires_at: Time.zone.at(JsonWebToken.decode(token)[:exp]).iso8601,
+          user: UserSerializer.new(user).as_json }
       end
     end
   end
