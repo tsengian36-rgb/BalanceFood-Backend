@@ -150,11 +150,22 @@ Regenerar Swagger: `RAILS_ENV=test bin/rails rswag:specs:swaggerize`.
 
 ## Despliegue
 
-`render.yaml` define la API y la base PostgreSQL en [Render](https://render.com): *New → Blueprint →* este repositorio.
-Luego definir `FRONTEND_ORIGIN` con la URL de la web. El build ejecuta `db:migrate` y `db:seed`.
+Producción en el servidor del curso con **Jenkins + Docker** (`Jenkinsfile`, `Dockerfile`, `bin/docker-entrypoint`):
 
-- **URL de producción de la API:** _(completar al desplegar)_
-- **Swagger en producción:** _(URL de la API)_/api-docs
+| Etapa | Qué hace |
+|---|---|
+| Test DB | Levanta `postgres:16-alpine` en la red Docker `course-net` |
+| Build & Test | `bundle install`, `db:schema:load` y `rspec` dentro de `ruby:3.3.6-slim` |
+| Build image | `docker build` multi-stage, sin gemas de test y con usuario no root |
+| Deploy *(solo `main`)* | Contenedor `secondfood-backend` en `127.0.0.1:4106` |
+| Health Check *(solo `main`)* | `GET /up` dentro del contenedor y luego por la URL pública |
+
+- **API:** https://apisecondfood.frubilarz.cl · **Swagger:** https://apisecondfood.frubilarz.cl/api-docs
+- Credenciales de Jenkins (*Secret text*): `secondfood-database-url` y `secondfood-secret-key-base` (también firma los JWT).
+- Al arrancar, el contenedor corre `db:migrate`, no los seeds. Para cargar los usuarios de prueba una vez (idempotente, contraseñas conocidas: solo para la demo):
+  `docker exec secondfood-backend bin/rails db:seed`
+
+Alternativa: `render.yaml` despliega la API y PostgreSQL en [Render](https://render.com) (*New → Blueprint*).
 
 ## Flujo de trabajo
 
