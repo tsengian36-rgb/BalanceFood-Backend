@@ -136,12 +136,13 @@ bin/rails db:create db:schema:load RAILS_ENV=test   # solo la primera vez
 bundle exec rspec
 ```
 
-125 ejemplos:
+128 ejemplos:
 
 | Carpeta | Contenido |
 |---|---|
 | `spec/requests/authorization_spec.rb` | **Autorización por endpoint**: respuesta permitida (200/201/204), **403** y **401** para locales, campus, platos, gastos y administración |
 | `spec/requests/auth_flow_spec.rb` | Registro → me → logout → token revocado; rol admin no autoasignable; 422 por campo |
+| `spec/requests/rate_limit_spec.rb` | Rack::Attack: 429 al sexto intento sobre un correo, IP real detrás del proxy, sin bloquear a quienes comparten Wi‑Fi |
 | `spec/policies/` | Políticas Pundit para los tres roles y la propiedad |
 | `spec/models/`, `spec/services/` | Validaciones, cercanía, recomendador y proyección mensual |
 | `spec/requests/api/v1/` | Specs rswag que además generan `swagger/v1/swagger.yaml` |
