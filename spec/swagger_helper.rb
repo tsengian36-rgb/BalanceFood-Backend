@@ -37,7 +37,8 @@ RSpec.configure do |config|
       },
       paths: {},
       servers: [
-        { url: "{defaultHost}", variables: { defaultHost: { default: "http://localhost:3000" } } }
+        { url: "https://apisecondfood.frubilarz.cl", description: "Producción (servidor del curso)" },
+        { url: "http://localhost:3000", description: "Desarrollo local" }
       ],
       components: {
         securitySchemes: {
