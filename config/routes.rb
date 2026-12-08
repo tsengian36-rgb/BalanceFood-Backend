@@ -11,13 +11,21 @@ Rails.application.routes.draw do
       delete "auth/logout", to: "auth#logout"
       get    "auth/me",     to: "auth#me"
 
-      resources :restaurants
+      resource :profile, only: %i[show update]
+      resource :summary, only: :show
 
+      resources :campuses
+      resources :restaurants do
+        get :mine, on: :collection
+      end
       resources :menu_items
-
       resources :expenses
 
       get "recommendations", to: "recommendations#index"
+
+      namespace :admin do
+        resources :users, only: %i[index update]
+      end
     end
   end
 end
