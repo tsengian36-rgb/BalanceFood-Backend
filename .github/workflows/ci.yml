@@ -7,7 +7,7 @@ on:
 
 jobs:
   rspec:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Ruby 3.3.6 precompilado (ubuntu-latest ya no lo trae)
     services:
       postgres:
         image: postgres:16
