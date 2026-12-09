@@ -1,13 +1,47 @@
+# Pipeline de la API: se ejecuta en cada push (cualquier rama) y en cada Pull Request.
+# Etapas: 1) instalación de dependencias, 2) linter, 3) seguridad, 4) tests y 5) build de la imagen.
+# El despliegue a producción lo hace Jenkins al integrar en main (ver Jenkinsfile y DEPLOY_JENKINS.md).
 name: CI
 
 on:
   push:
-    branches: [main, production]
   pull_request:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  rspec:
-    runs-on: ubuntu-24.04  # Ruby 3.3.6 precompilado (ubuntu-latest ya no lo trae)
+  lint:
+    name: Lint (RuboCop)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Ruby y dependencias (bundle install con caché)
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3.14"
+          bundler-cache: true
+      - name: RuboCop
+        run: bundle exec rubocop --format github
+
+  security:
+    name: Seguridad (Brakeman + bundler-audit)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3.14"
+          bundler-cache: true
+      - name: Brakeman (análisis estático de seguridad)
+        run: bundle exec brakeman --no-pager --quiet --exit-on-warn
+      - name: bundler-audit (gemas con vulnerabilidades conocidas)
+        run: bundle exec bundle-audit check --update
+
+  test:
+    name: Tests (RSpec)
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16
@@ -26,9 +60,32 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3.6"
+          ruby-version: "3.3.14"
           bundler-cache: true
       - name: Preparar base de datos
         run: bin/rails db:create db:schema:load
-      - name: Tests (RSpec)
+      - name: RSpec
         run: bundle exec rspec
+
+  build:
+    name: Build (imagen Docker de producción)
+    needs: [lint, security, test]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker build
+        run: docker build -t balancefood-api:${{ github.sha }} .
+      - name: La imagen arranca y responde /up
+        run: |
+          docker network create ci
+          docker run -d --name db --network ci -e POSTGRES_USER=bf -e POSTGRES_PASSWORD=bf -e POSTGRES_DB=bf postgres:16
+          sleep 5
+          docker run -d --name api --network ci -p 3000:3000 \
+            -e DATABASE_URL=postgres://bf:bf@db:5432/bf -e SECRET_KEY_BASE=$(openssl rand -hex 64) \
+            balancefood-api:${{ github.sha }}
+          for i in $(seq 1 30); do
+            if curl -fs http://localhost:3000/up; then echo " /up OK"; exit 0; fi
+            sleep 2
+          done
+          docker logs api
+          exit 1

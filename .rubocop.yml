@@ -1,0 +1,15 @@
+# Estilo Rails omakase (el mismo que trae Rails 7.2+ por defecto).
+inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+
+AllCops:
+  TargetRubyVersion: 3.3
+  Exclude:
+    - "bin/**/*"
+    - "db/schema.rb"
+    - "vendor/**/*"
+    - "tmp/**/*"
+    - "node_modules/**/*"
+
+# Convención del proyecto: arreglos sin espacios internos ([1, 2], no [ 1, 2 ]).
+Layout/SpaceInsideArrayLiteralBrackets:
+  EnforcedStyle: no_space

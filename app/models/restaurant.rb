@@ -26,16 +26,36 @@ class Restaurant < ApplicationRecord
         POWER(SIN(RADIANS(restaurants.longitude - ?) / 2), 2)
       )))
     SQL
-    select("restaurants.*, #{distance} AS distance_km")
+    select_with("#{distance} AS distance_km")
       .reorder(Arel.sql("restaurants.latitude IS NULL, distance_km ASC"))
   }
+
+  # Precio del plato disponible más barato, calculado por PostgreSQL en la misma consulta.
+  # La subconsulta usa el índice parcial menu_items (restaurant_id, price) WHERE available,
+  # así que no hace falta cargar la carta completa en memoria (ver docs/PERFORMANCE.md).
+  scope :with_cheapest_price, lambda {
+    select_with(<<~SQL.squish)
+      (SELECT MIN(menu_items.price) FROM menu_items
+        WHERE menu_items.restaurant_id = restaurants.id AND menu_items.available) AS cheapest_price
+    SQL
+  }
+
+  # Agrega una columna calculada sin perder restaurants.* (select es acumulativo en ActiveRecord).
+  def self.select_with(column)
+    relation = all
+    relation = relation.select(arel_table[Arel.star]) if relation.select_values.empty?
+    relation.select(Arel.sql(column))
+  end
 
   def distance_km
     value = attributes["distance_km"]
     value&.to_f&.round(2)
   end
 
+  # Con .with_cheapest_price viene calculado por SQL; si no, se obtiene de la carta en memoria.
   def cheapest_price
+    return self[:cheapest_price] if has_attribute?(:cheapest_price)
+
     menu_items.select(&:available).map(&:price).min
   end
 

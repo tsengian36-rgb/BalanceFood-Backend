@@ -16,8 +16,16 @@ class RestaurantSerializer < BaseSerializer
     if options[:with_menu]
       data[:menu_items] = MenuItemSerializer.collection(record.menu_items.sort_by(&:name), viewer: viewer)
     else
-      data[:cheapest_price] = record.cheapest_price if record.association(:menu_items).loaded?
+      data[:cheapest_price] = record.cheapest_price if cheapest_price_known?
     end
     data
+  end
+
+  private
+
+  # En listados el precio viene precalculado por SQL (Restaurant.with_cheapest_price);
+  # si la carta ya está cargada (p. ej. tras editar un local) se calcula en memoria.
+  def cheapest_price_known?
+    record.has_attribute?(:cheapest_price) || record.association(:menu_items).loaded?
   end
 end

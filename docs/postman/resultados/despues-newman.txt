@@ -1,0 +1,444 @@
+newman
+
+BalanceFood · Performance del catálogo
+
+Iteration 1/30
+
+→ GET /restaurants (catálogo)
+  POST http://localhost:3000/api/v1/auth/login [200 OK, 912B, 273ms]
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 23ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 33ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 14ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 21ms]
+
+Iteration 2/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 14ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 25ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 13ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 19ms]
+
+Iteration 3/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 15ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 24ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 12ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 103ms]
+
+Iteration 4/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 15ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 24ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 10ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 18ms]
+
+Iteration 5/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 15ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 24ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 9ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 21ms]
+
+Iteration 6/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 14ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 27ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 11ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 83ms]
+
+Iteration 7/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 19ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 29ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 10ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 19ms]
+
+Iteration 8/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 14ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 28ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 11ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 16ms]
+
+Iteration 9/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 16ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 47ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 10ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 23ms]
+
+Iteration 10/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 16ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 26ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 10ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 78ms]
+
+Iteration 11/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 20ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 19ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 8ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 19ms]
+
+Iteration 12/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 20ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 26ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 12ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 18ms]
+
+Iteration 13/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 21ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 27ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 10ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 20ms]
+
+Iteration 14/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 15ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 26ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 10ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 16ms]
+
+Iteration 15/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 14ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 20ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 8ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 20ms]
+
+Iteration 16/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 19ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 20ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 9ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 16ms]
+
+Iteration 17/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 14ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 20ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 9ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 16ms]
+
+Iteration 18/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 20ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 30ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 11ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 19ms]
+
+Iteration 19/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 16ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 21ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 95ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 20ms]
+
+Iteration 20/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 18ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 22ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 10ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 14ms]
+
+Iteration 21/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 14ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 20ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 9ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 17ms]
+
+Iteration 22/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 17ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 23ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 11ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 17ms]
+
+Iteration 23/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 15ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 19ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 9ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 18ms]
+
+Iteration 24/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 16ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 27ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 9ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 14ms]
+
+Iteration 25/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 24ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 35ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 12ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 23ms]
+
+Iteration 26/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 20ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 29ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 15ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 22ms]
+
+Iteration 27/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 21ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 22ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 8ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 19ms]
+
+Iteration 28/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 16ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 26ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 10ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 19ms]
+
+Iteration 29/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 15ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 22ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 9ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 17ms]
+
+Iteration 30/30
+
+→ GET /restaurants (catálogo)
+  GET http://localhost:3000/api/v1/restaurants [200 OK, 52.5kB, 14ms]
+
+→ GET /restaurants?lat&lng (cerca de mí)
+  GET http://localhost:3000/api/v1/restaurants?lat=-33.4665&lng=-70.5982 [200 OK, 55.41kB, 20ms]
+
+→ GET /restaurants?category (filtro)
+  GET http://localhost:3000/api/v1/restaurants?category=Casino [200 OK, 10.84kB, 8ms]
+
+→ GET /restaurants/mine (admin)
+  GET http://localhost:3000/api/v1/restaurants/mine [200 OK, 52.04kB, 20ms]
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                30 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │               121 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │               120 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │               120 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │               360 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 5s                                         │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 5.06MB (approx)                           │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 22ms [min: 8ms, max: 273ms, s.d.: 27ms] │
+└────────────────────────────────────────────────────────────────┘

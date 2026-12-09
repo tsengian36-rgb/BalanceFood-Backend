@@ -1,0 +1,12 @@
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=7.46..162.84 rows=6015 width=69) (actual time=0.071..1.506 rows=6015 loops=1)
+   Hash Cond: (menu_items.restaurant_id = restaurants.id)
+   ->  Seq Scan on menu_items  (cost=0.00..139.15 rows=6015 width=69) (actual time=0.003..0.392 rows=6015 loops=1)
+   ->  Hash  (cost=5.54..5.54 rows=154 width=8) (actual time=0.043..0.044 rows=154 loops=1)
+         Buckets: 1024  Batches: 1  Memory Usage: 15kB
+         ->  Seq Scan on restaurants  (cost=0.00..5.54 rows=154 width=8) (actual time=0.005..0.021 rows=154 loops=1)
+ Planning Time: 1.983 ms
+ Execution Time: 1.790 ms
+(8 rows)
+

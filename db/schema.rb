@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_02_000005) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_09_140807) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -53,6 +53,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_02_000005) do
     t.index ["category"], name: "index_menu_items_on_category"
     t.index ["price"], name: "index_menu_items_on_price"
     t.index ["restaurant_id", "name"], name: "index_menu_items_on_restaurant_id_and_name", unique: true
+    t.index ["restaurant_id", "price"], name: "index_menu_items_on_restaurant_id_and_price_available", where: "available"
     t.index ["restaurant_id"], name: "index_menu_items_on_restaurant_id"
     t.check_constraint "price > 0", name: "menu_items_price_positive"
   end

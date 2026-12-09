@@ -28,7 +28,7 @@ pipeline {
         DOCKER_NETWORK  = 'course-net'
         APP_NAME        = 'secondfood-backend'
         POSTGRES_IMAGE  = 'postgres:16-alpine'
-        RUBY_IMAGE      = 'ruby:3.3.6-slim'
+        RUBY_IMAGE      = 'ruby:3.3.14-slim'
         BUNDLE_VOLUME   = 'secondfood-bundle'
         DEPLOY_PORT     = '4106'
         PUBLIC_URL      = 'https://apisecondfood.frubilarz.cl'

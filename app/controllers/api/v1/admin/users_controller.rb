@@ -13,7 +13,7 @@ module Api
         def update
           user = User.find(params[:id])
           authorize user
-          if user.update(params.require(:user).permit(:role))
+          if user.update(role: params.require(:user).require(:role))
             render json: UserSerializer.new(user).as_json
           else
             render_validation_errors(user)

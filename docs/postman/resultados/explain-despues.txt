@@ -1,0 +1,17 @@
+                                                                                              QUERY PLAN                                                                                              
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=77.93..78.31 rows=154 width=147) (actual time=0.528..0.536 rows=154 loops=1)
+   Sort Key: restaurants.name
+   Sort Method: quicksort  Memory: 52kB
+   ->  Seq Scan on restaurants  (cost=0.00..72.33 rows=154 width=147) (actual time=0.039..0.419 rows=154 loops=1)
+         SubPlan 2
+           ->  Result  (cost=0.42..0.43 rows=1 width=4) (actual time=0.002..0.002 rows=1 loops=154)
+                 InitPlan 1 (returns $1)
+                   ->  Limit  (cost=0.28..0.42 rows=1 width=4) (actual time=0.002..0.002 rows=1 loops=154)
+                         ->  Index Only Scan using index_menu_items_on_restaurant_id_and_price_available on menu_items  (cost=0.28..4.94 rows=33 width=4) (actual time=0.002..0.002 rows=1 loops=154)
+                               Index Cond: ((restaurant_id = restaurants.id) AND (price IS NOT NULL))
+                               Heap Fetches: 0
+ Planning Time: 1.659 ms
+ Execution Time: 0.655 ms
+(13 rows)
+

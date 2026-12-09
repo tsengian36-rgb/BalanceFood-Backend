@@ -7,7 +7,7 @@
 #
 # El entrypoint corre `rails db:migrate` antes de levantar el servidor.
 
-ARG RUBY_VERSION=3.3.6
+ARG RUBY_VERSION=3.3.14
 FROM docker.io/library/ruby:${RUBY_VERSION}-slim AS base
 
 WORKDIR /rails
