@@ -17,7 +17,8 @@ class RestaurantsQuery
   end
 
   def call
-    relation = @scope.includes(:campus, :menu_items)
+    # El precio más barato lo calcula PostgreSQL: no se cargan los platos de cada local.
+    relation = @scope.includes(:campus).with_cheapest_price
     relation = relation.where(campus_id: @filters[:campus_id]) if @filters[:campus_id].present?
     relation = relation.where(category: @filters[:category]) if @filters[:category].present?
     relation = relation.search(@filters[:q]) if @filters[:q].present?
