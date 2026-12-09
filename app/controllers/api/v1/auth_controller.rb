@@ -38,10 +38,11 @@ module Api
 
       private
 
+      # El rol no se asigna en masa: solo se aceptan los autoasignables (estudiante o comercio).
       def signup_params
-        permitted = params.require(:user).permit(:name, :email, :password, :monthly_allowance, :role)
-        permitted[:role] = "student" unless User::SELF_ASSIGNABLE_ROLES.include?(permitted[:role])
-        permitted
+        role = params.dig(:user, :role).to_s
+        params.require(:user).permit(:name, :email, :password, :monthly_allowance)
+              .merge(role: User::SELF_ASSIGNABLE_ROLES.include?(role) ? role : "student")
       end
 
       def session_payload(user)

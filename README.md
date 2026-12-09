@@ -33,7 +33,7 @@ Cliente (web / móvil) ──HTTP JSON + Bearer JWT──► Rack::Attack ─►
 
 ## Puesta en marcha
 
-Requisitos: Ruby 3.3.6, Bundler y PostgreSQL 14 o superior.
+Requisitos: Ruby 3.3.14, Bundler y PostgreSQL 14 o superior.
 
 ```bash
 bundle install
@@ -156,7 +156,7 @@ Producción en el servidor del curso con **Jenkins + Docker** (`Jenkinsfile`, `D
 | Etapa | Qué hace |
 |---|---|
 | Test DB | Levanta `postgres:16-alpine` en la red Docker `course-net` |
-| Build & Test | `bundle install`, `db:schema:load` y `rspec` dentro de `ruby:3.3.6-slim` |
+| Build & Test | `bundle install`, `db:schema:load` y `rspec` dentro de `ruby:3.3.14-slim` |
 | Build image | `docker build` multi-stage, sin gemas de test y con usuario no root |
 | Deploy *(solo `main`)* | Contenedor `secondfood-backend` en `127.0.0.1:4106` |
 | Health Check *(solo `main`)* | `GET /up` dentro del contenedor y luego por la URL pública |
