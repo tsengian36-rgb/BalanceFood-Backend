@@ -5,4 +5,5 @@
 /storage/*
 !/storage/.keep
 .env*
+!.env.example
 /public/assets
