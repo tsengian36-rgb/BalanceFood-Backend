@@ -1,0 +1,235 @@
+{
+  "info": {
+    "_postman_id": "f2caf4c9-3483-4e42-8db1-526654ebdc04",
+    "name": "BalanceFood · Performance del catálogo",
+    "description": "Endpoints afectados por la optimización de rendimiento (docs/PERFORMANCE.md).\n\nEjecutar con el Collection Runner, 30 iteraciones, antes y después del cambio.\nVariables: baseUrl (API), adminEmail y adminPassword (cuenta de prueba de seeds).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Inicia sesión una sola vez por ejecución (el token se guarda en una variable de la colección).",
+          "// Así el login no se mide ni choca con el límite de intentos por correo (Rack::Attack).",
+          "if (!pm.collectionVariables.get(\"token\")) {",
+          "  pm.sendRequest({",
+          "    url: pm.variables.get(\"baseUrl\") + \"/auth/login\",",
+          "    method: \"POST\",",
+          "    header: { \"Content-Type\": \"application/json\" },",
+          "    body: { mode: \"raw\", raw: JSON.stringify({ email: pm.variables.get(\"adminEmail\"), password: pm.variables.get(\"adminPassword\") }) }",
+          "  }, (err, res) => {",
+          "    if (err || res.code !== 200) { console.error(\"No se pudo iniciar sesión\", err || res.code); return; }",
+          "    pm.collectionVariables.set(\"token\", res.json().token);",
+          "  });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "GET /restaurants (catálogo)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"devuelve una lista de locales\", () => pm.expect(body).to.be.an(\"array\").that.is.not.empty);",
+              "pm.test(\"cada local trae su precio más barato\", () => pm.expect(body[0]).to.have.property(\"cheapest_price\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/restaurants",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "restaurants"
+          ]
+        },
+        "description": "Catálogo completo ordenado por nombre. Lo usan la web y la app móvil.",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET /restaurants?lat&lng (cerca de mí)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"devuelve una lista de locales\", () => pm.expect(body).to.be.an(\"array\").that.is.not.empty);",
+              "pm.test(\"cada local trae su precio más barato\", () => pm.expect(body[0]).to.have.property(\"cheapest_price\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/restaurants?lat=-33.4665&lng=-70.5982",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "restaurants"
+          ],
+          "query": [
+            {
+              "key": "lat",
+              "value": "-33.4665"
+            },
+            {
+              "key": "lng",
+              "value": "-70.5982"
+            }
+          ]
+        },
+        "description": "Catálogo ordenado por distancia (Haversine); lo usa la app móvil.",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET /restaurants?category (filtro)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"devuelve una lista de locales\", () => pm.expect(body).to.be.an(\"array\").that.is.not.empty);",
+              "pm.test(\"cada local trae su precio más barato\", () => pm.expect(body[0]).to.have.property(\"cheapest_price\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/restaurants?category=Casino",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "restaurants"
+          ],
+          "query": [
+            {
+              "key": "category",
+              "value": "Casino"
+            }
+          ]
+        },
+        "description": "Filtro por categoría.",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET /restaurants/mine (admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"devuelve una lista de locales\", () => pm.expect(body).to.be.an(\"array\").that.is.not.empty);",
+              "pm.test(\"cada local trae su precio más barato\", () => pm.expect(body[0]).to.have.property(\"cheapest_price\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/restaurants/mine",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "restaurants",
+            "mine"
+          ]
+        },
+        "description": "Locales administrables; el administrador ve todos.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://apisecondfood.frubilarz.cl/api/v1"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@balancefood.cl"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Password123"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ]
+}
