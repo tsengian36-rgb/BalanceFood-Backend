@@ -9,8 +9,18 @@ Proyecto de **Computación Web y Móvil (INFO8)** — UTEM. Índice del proyecto
 
 ## Stack
 
-Ruby 3.3 · Rails 7.1 (modo API) · PostgreSQL 14+ · JWT (HS256) + bcrypt · **Pundit** (autorización) ·
-Rack::Attack (rate limiting) · RSpec + FactoryBot · rswag (Swagger/OpenAPI) · GitHub Actions.
+Ruby 3.3.14 · Rails 8.1 (modo API) · PostgreSQL 14+ (16 en producción) · JWT (HS256) + bcrypt · **Pundit**
+(autorización) · Rack::Attack (rate limiting) · RSpec + FactoryBot · rswag (Swagger/OpenAPI) · RuboCop ·
+Brakeman · bundler-audit · GitHub Actions · Docker + Jenkins.
+
+## Documentación de la Tarea 3
+
+| | |
+|---|---|
+| [docs/MEJORA_ARQUITECTONICA.md](docs/MEJORA_ARQUITECTONICA.md) | Query object `RestaurantsQuery`: problema, situación inicial, solución con PR y beneficios |
+| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Optimización del catálogo medida con Postman (30 iteraciones): −87 % en `GET /restaurants` |
+| [docs/postman/](docs/postman) | Colección, entornos, resultados de ambas ejecuciones y capturas |
+| [docs/SEGURIDAD.md](docs/SEGURIDAD.md) | Checklist de seguridad con evidencia |
 
 ## Arquitectura
 
@@ -19,7 +29,8 @@ Cliente (web / móvil) ──HTTP JSON + Bearer JWT──► Rack::Attack ─►
                                                                            │
                        ApplicationController: autenticación JWT (401) + Pundit (403) + rescue_from (404/400)
                                                                            │
-                 Controladores delgados ─► Servicios (recomendador, resumen) ─► Modelos (validaciones) ─► PostgreSQL
+                 Controladores delgados ─► Query objects (catálogo) ─┐
+                                        ├► Servicios (recomendador, resumen) ┴► Modelos (validaciones, scopes) ─► PostgreSQL
                                         └► Serializadores (JSON explícito, sin password_digest, con permisos)
 ```
 
@@ -27,6 +38,7 @@ Cliente (web / móvil) ──HTTP JSON + Bearer JWT──► Rack::Attack ─►
 |---|---|
 | `app/controllers/api/v1` | Endpoints REST; solo orquestan (strong params, `authorize`, render) |
 | `app/policies` | Reglas de autorización por rol y por propiedad (Pundit) |
+| `app/queries` | `RestaurantsQuery`: filtros, orden y precarga del catálogo (ver [mejora arquitectónica](docs/MEJORA_ARQUITECTONICA.md)) |
 | `app/services` | `BudgetRecommendationService`, `MonthlySummaryService`, `BusinessCalendar`, `JsonWebToken` |
 | `app/serializers` | Qué campos se exponen y los `permissions` que usan las interfaces |
 | `spec/` | Modelos, servicios, políticas, request specs y specs Swagger |
@@ -52,6 +64,8 @@ Swagger UI: http://localhost:3000/api-docs
 | `SECRET_KEY_BASE` | Clave con que se firman los JWT en producción (`bin/rails secret`). Nunca en el repositorio |
 | `FRONTEND_ORIGIN` | Orígenes permitidos por CORS, separados por coma (por defecto `http://localhost:5173`) |
 | `RAILS_ENV` | `production` en el despliegue |
+
+Todas están documentadas en [`.env.example`](.env.example) (`cp .env.example .env`; `.env` no se versiona).
 
 ## Usuarios de prueba (uno por rol)
 
@@ -136,15 +150,18 @@ bin/rails db:create db:schema:load RAILS_ENV=test   # solo la primera vez
 bundle exec rspec
 ```
 
-128 ejemplos:
+144 ejemplos:
 
 | Carpeta | Contenido |
 |---|---|
 | `spec/requests/authorization_spec.rb` | **Autorización por endpoint**: respuesta permitida (200/201/204), **403** y **401** para locales, campus, platos, gastos y administración |
+| `spec/requests/protected_endpoints_spec.rb` | Los **23 endpoints sensibles** responden 401 sin token, con token vencido, revocado o mal firmado |
 | `spec/requests/auth_flow_spec.rb` | Registro → me → logout → token revocado; rol admin no autoasignable; 422 por campo |
 | `spec/requests/rate_limit_spec.rb` | Rack::Attack: 429 al sexto intento sobre un correo, IP real detrás del proxy, sin bloquear a quienes comparten Wi‑Fi |
+| `spec/requests/restaurants_performance_spec.rb` | Regresión de performance: los listados del catálogo no instancian platos |
+| `spec/queries/` | Query object del catálogo (filtros, cercanía, scope de Pundit) |
 | `spec/policies/` | Políticas Pundit para los tres roles y la propiedad |
-| `spec/models/`, `spec/services/` | Validaciones, cercanía, recomendador y proyección mensual |
+| `spec/models/`, `spec/services/` | Validaciones, cercanía, precio más barato en SQL, recomendador y proyección mensual |
 | `spec/requests/api/v1/` | Specs rswag que además generan `swagger/v1/swagger.yaml` |
 
 Regenerar Swagger: `RAILS_ENV=test bin/rails rswag:specs:swaggerize`.
@@ -170,5 +187,12 @@ Alternativa: `render.yaml` despliega la API y PostgreSQL en [Render](https://ren
 
 ## Flujo de trabajo
 
-Ramas por funcionalidad → Pull Request con code review de otro integrante → merge a `main`.
-CI (GitHub Actions) corre RSpec contra PostgreSQL en cada PR.
+Issue → rama por funcionalidad → Pull Request con code review → CI en verde → merge a `main` → deploy con Jenkins.
+
+**CI** (`.github/workflows/ci.yml`, en cada push y cada Pull Request):
+
+1. dependencias (bundler con caché);
+2. **RuboCop**;
+3. **Brakeman** (`--exit-on-warn`) y **bundler-audit**;
+4. **RSpec** contra PostgreSQL 16;
+5. **build de la imagen Docker**, que debe arrancar y responder `/up`.
