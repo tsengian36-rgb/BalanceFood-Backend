@@ -1,0 +1,5 @@
+Estado: 200 · 154 locales · 50 KB · 28.4 ms
+Consultas SQL: 2
+  - SELECT "restaurants".*, (SELECT MIN(menu_items.price) FROM menu_items WHERE menu_items.restaurant_id = restaurants.id AND menu_items.available) AS cheapest_pric
+  - SELECT "campuses".* FROM "campuses" WHERE "campuses"."id" IN ($1, $2)
+Objetos ActiveRecord instanciados: 156 {"Restaurant"=>154, "Campus"=>2}

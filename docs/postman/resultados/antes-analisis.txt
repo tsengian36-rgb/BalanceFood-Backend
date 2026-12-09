@@ -1,0 +1,6 @@
+Estado: 200 · 154 locales · 50 KB · 124.4 ms
+Consultas SQL: 3
+  - SELECT "restaurants".* FROM "restaurants" ORDER BY "restaurants"."name" ASC
+  - SELECT "campuses".* FROM "campuses" WHERE "campuses"."id" IN ($1, $2)
+  - SELECT "menu_items".* FROM "menu_items" WHERE "menu_items"."restaurant_id" IN ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, 
+Objetos ActiveRecord instanciados: 6171 {"Restaurant"=>154, "Campus"=>2, "MenuItem"=>6015}

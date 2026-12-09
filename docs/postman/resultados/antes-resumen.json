@@ -1,0 +1,34 @@
+[
+ {
+  "name": "GET /restaurants (catálogo)",
+  "n": 30,
+  "avg": 128.9,
+  "min": 87,
+  "max": 170,
+  "p95": 161
+ },
+ {
+  "name": "GET /restaurants?lat&lng (cerca de mí)",
+  "n": 30,
+  "avg": 135.7,
+  "min": 94,
+  "max": 184,
+  "p95": 183
+ },
+ {
+  "name": "GET /restaurants?category (filtro)",
+  "n": 30,
+  "avg": 34.2,
+  "min": 27,
+  "max": 47,
+  "p95": 47
+ },
+ {
+  "name": "GET /restaurants/mine (admin)",
+  "n": 30,
+  "avg": 136.8,
+  "min": 97,
+  "max": 213,
+  "p95": 209
+ }
+]
